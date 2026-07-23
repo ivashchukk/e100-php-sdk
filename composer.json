@@ -1,0 +1,48 @@
+{
+    "name": "e100/public-api-sdk",
+    "description": "A typed PHP SDK for the E100 Public API.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "e100",
+        "fuel-card",
+        "sdk",
+        "api"
+    ],
+    "require": {
+        "ext-zlib": "*",
+        "php": "^8.3",
+        "guzzlehttp/guzzle": "^7.9",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "E100\\Sdk\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "E100\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress",
+        "format": "php-cs-fixer fix --sequential",
+        "format:check": "php-cs-fixer fix --dry-run --diff --sequential"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
+        },
+        "sort-packages": true
+    },
+    "prefer-stable": true
+}
