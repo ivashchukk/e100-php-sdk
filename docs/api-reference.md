@@ -30,8 +30,8 @@ All endpoints except `/token` require the `access-token` header. JSON request bo
 ## Documentation discrepancies handled by the SDK
 
 - Agent balance `currency` is declared as an integer but shown as an ISO currency string; the DTO uses `string`.
-- Authentication numeric fields and several transaction IDs are shown as numeric strings; response hydration accepts both and exposes integers.
-- Transaction `address`, `brand`, invoice fields, and related descriptive fields can be null despite stricter field tables.
+- Authentication numeric fields and several transaction IDs are shown as numeric strings; response hydration accepts both and exposes integers. The live API can return a null authentication tariff, which is exposed as `null`.
+- Transaction identity, insertion time, card, ticket, excise, discount, address, brand, invoice, and related descriptive fields can be null despite stricter field tables; the corresponding DTO properties are nullable.
 - Station details declares `brand_ids` as one integer while its example sends a list; the request DTO uses `list<int>`.
 - Station prices return an object whose keys are station IDs rather than the declared fixed `uid_azs` field; `StationPriceCollection` preserves that mapping.
 - Examples contain minor JSON syntax errors; the SDK always emits valid JSON.

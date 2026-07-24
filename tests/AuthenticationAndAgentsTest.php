@@ -18,20 +18,7 @@ final class AuthenticationAndAgentsTest extends TestCase
     public function testAuthenticationAndImmutableTokenFlow(): void
     {
         $http = new FakeClient(new Response(200, [], json_encode([
-            'data' => [
-                'access_token' => 'secret-token',
-                'expires_in' => 32400,
-                'refresh_token' => 'refresh-secret',
-                'user_id' => 'epk',
-                'code' => '19-42',
-                'tarif' => 'A',
-                'country' => 'pl',
-                'fullname' => 'EPK',
-                'group_id' => '2',
-                'defcur' => 'EUR',
-                'client_type' => '1',
-                'REFNumber' => null,
-            ],
+            'data' => self::authenticationData('A'),
         ], JSON_THROW_ON_ERROR)));
 
         $client = E100Client::create(httpClient: $http);
@@ -39,10 +26,24 @@ final class AuthenticationAndAgentsTest extends TestCase
 
         self::assertSame('secret-token', $result->accessToken);
         self::assertSame(2, $result->groupId);
+        self::assertSame('A', $result->tariff);
         self::assertNull($result->referenceNumber);
         self::assertSame('/token', $http->lastRequest()->getUri()->getPath());
         self::assertFalse($http->lastRequest()->hasHeader('access-token'));
         self::assertSame('[REDACTED]', $result->__debugInfo()['accessToken']);
+    }
+
+    public function testAuthenticationAllowsNullTariff(): void
+    {
+        $http = new FakeClient(new Response(200, [], json_encode([
+            'data' => self::authenticationData(null),
+        ], JSON_THROW_ON_ERROR)));
+
+        $result = E100Client::create(httpClient: $http)
+            ->authentication()
+            ->authenticate(new AuthenticationRequest('user1', 'password'));
+
+        self::assertNull($result->tariff);
     }
 
     public function testAllAgentEndpointsAndDocumentedTypeInconsistencies(): void
@@ -71,5 +72,24 @@ final class AuthenticationAndAgentsTest extends TestCase
         self::assertSame('token', $http->requests[0]->getHeaderLine('access-token'));
         self::assertSame('PUT', $http->lastRequest()->getMethod());
         self::assertSame(['credit' => 1200.0], json_decode((string) $http->lastRequest()->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array<string, mixed> */
+    private static function authenticationData(?string $tariff): array
+    {
+        return [
+            'access_token' => 'secret-token',
+            'expires_in' => 32400,
+            'refresh_token' => 'refresh-secret',
+            'user_id' => 'epk',
+            'code' => '19-42',
+            'tarif' => $tariff,
+            'country' => 'pl',
+            'fullname' => 'EPK',
+            'group_id' => '2',
+            'defcur' => 'EUR',
+            'client_type' => '1',
+            'REFNumber' => null,
+        ];
     }
 }
